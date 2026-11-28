@@ -475,6 +475,13 @@ main.wrap{max-width:790px!important;padding:12px 14px 24px!important}
 @media(max-width:380px){.home-hero{padding:16px 13px;min-height:190px}.hero-brand-mark{width:60px;height:68px;flex-basis:60px}.hero-brand-copy h2{font-size:27px!important}.home-stat-card{min-height:108px;padding:11px}.home-stat-card strong{font-size:25px}.home-shortcuts{gap:7px}.wrap #homeTab .home-shortcuts .glass-tile{min-height:98px!important;padding:10px!important}.home-operation-row{padding:9px}}
 </style>
 
+<style id="gomrokyar-login-flags-title">
+.auth-brand-row{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:10px;width:100%;direction:ltr;margin:0 auto 8px}
+.auth-brand-row h2{direction:rtl;text-align:center;margin:0!important;font-size:clamp(14px,3.8vw,19px)!important;line-height:1.9!important}
+.auth-brand-row h2 span{display:inline-block;font-size:.78em;font-weight:700;color:#c6eaff}
+.auth-flag{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 7px #00152d88)}
+@media(max-width:380px){.auth-brand-row{grid-template-columns:58px minmax(0,1fr) 58px;gap:6px}.auth-brand-row h2{font-size:13px!important}}
+</style>
 <style id="gomrokyar-login-blue-glass-theme">
 /* Keep the sign-in gate visually consistent with the current blue-glass app theme. */
 #authGate{background:radial-gradient(ellipse at 78% 5%,#07558a88 0,transparent 37%),radial-gradient(ellipse at 8% 40%,#0a3c6c88 0,transparent 42%),radial-gradient(ellipse at 88% 82%,#063e66aa 0,transparent 42%),linear-gradient(160deg,#06152d,#08284b 58%,#04152c)!important;color:#f2faff!important}
@@ -567,7 +574,23 @@ body.registration-active{padding-bottom:12px!important}
 .customs-pin-actions button{flex:1;font-size:12px;padding:11px}
 .customs-pin-actions .secondary{background:#dcebe2!important;color:#234b38!important;border:1px solid #b7d0c1!important}
 @media(max-width:380px){#customsSelect{min-width:82px;max-width:100px;font-size:10px!important;padding:8px 5px!important}.header-row{gap:6px!important}}
-</style></head><body><div id="authGate"><div id="authCard"><div class="brand"><h2>ورود به سامانه گمرک شیخ صله</h2></div><div id="firstAdminSetup" class="hide"><p>برای راه‌اندازی، حساب مدیر اصلی را بسازید. این حساب امکان تعریف پنج کاربر دیگر را دارد.</p><label>نام کاربری مدیر</label><input id="setupUsername" autocomplete="username" maxlength="64" value="muhamadvafadar22@gmail.com"><label>نام نمایشی</label><input id="setupDisplayName" maxlength="50" placeholder="مثلاً مدیر سامانه"><label>رمز عبور (حداقل ۸ نویسه)</label><input id="setupPassword" type="password" autocomplete="new-password"><label>تکرار رمز عبور</label><input id="setupPassword2" type="password" autocomplete="new-password"><button id="createAdminBtn" class="btn" style="width:100%;margin-top:16px">ساخت حساب مدیر</button></div><div id="userLogin"><p>برای استفاده از برنامه، با حساب کاربری خود وارد شوید.</p><label>نام کاربری</label><input id="loginUsername" autocomplete="username"><label>رمز عبور</label><input id="loginPassword" type="password" autocomplete="current-password"><button id="loginBtn" class="btn" style="width:100%;margin-top:16px">ورود به برنامه</button></div><div id="authError" role="alert"></div><button id="recoverAuthBtn" type="button" class="btn secondary" style="width:100%;margin-top:12px">بازیابی ورود مدیر (بدون حذف سوابق)</button><p class="hint" style="margin-top:14px">حساب‌ها و رمزها روی همین گوشی نگهداری می‌شوند. در صورت حذف داده‌های برنامه، اطلاعات ورود محلی نیز پاک می‌شود.</p></div></div><script>
+</style></head><body><div id="authGate"><div id="authCard"><div class="brand">
+<div class="auth-brand-row" aria-label="پرچم جمهوری اسلامی ایران در سمت راست و پرچم گمرک ایران در سمت چپ">
+<svg class="auth-flag auth-customs-flag" viewBox="0 0 96 64" role="img" aria-label="پرچم گمرک ایران">
+<defs><linearGradient id="customsFlagBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123d69"/><stop offset="1" stop-color="#071d3d"/></linearGradient></defs>
+<rect x="1" y="1" width="94" height="62" rx="7" fill="url(#customsFlagBg)" stroke="#8bd9ef" stroke-width="1.5"/>
+<path d="M48 10v8m-20 4h40M34 22l-8 16h16l-8-16Zm28 0-8 16h16l-8-16ZM23 40h50M31 44h34" fill="none" stroke="#f3d78a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="48" cy="31" r="8" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M48 24v14M41 31h14" stroke="#fff" stroke-width="1.4"/>
+<text x="48" y="56" text-anchor="middle" fill="#fff" font-size="8" font-family="Tahoma,Arial">گمرک ایران</text>
+</svg>
+<h2>ورود به سامانه گمرکیار<br><span>حوزه نظارت گمرکات استان کرمانشاه</span></h2>
+<svg class="auth-flag auth-iran-flag" viewBox="0 0 96 64" role="img" aria-label="پرچم جمهوری اسلامی ایران">
+<rect x="1" y="1" width="94" height="62" rx="7" fill="#fff" stroke="#d9e5ef" stroke-width="1.5"/>
+<path d="M2 8Q2 2 8 2H88Q94 2 94 8V22H2Z" fill="#239653"/>
+<path d="M2 42H94V56Q94 62 88 62H8Q2 62 2 56Z" fill="#da3445"/>
+<path d="M43 26h10v12H43z" fill="#d52b3d"/><path d="M48 24v16m-5-8h10" stroke="#d52b3d" stroke-width="2"/><path d="M39 24l-3-3m21 0-3 3m-15 19-3 3m21-3 3 3" stroke="#239653" stroke-width="1.5" fill="none"/>
+</svg>
+</div></div><div id="firstAdminSetup" class="hide"><p>برای راه‌اندازی، حساب مدیر اصلی را بسازید. این حساب امکان تعریف پنج کاربر دیگر را دارد.</p><label>نام کاربری مدیر</label><input id="setupUsername" autocomplete="username" maxlength="64" value="muhamadvafadar22@gmail.com"><label>نام نمایشی</label><input id="setupDisplayName" maxlength="50" placeholder="مثلاً مدیر سامانه"><label>رمز عبور (حداقل ۸ نویسه)</label><input id="setupPassword" type="password" autocomplete="new-password"><label>تکرار رمز عبور</label><input id="setupPassword2" type="password" autocomplete="new-password"><button id="createAdminBtn" class="btn" style="width:100%;margin-top:16px">ساخت حساب مدیر</button></div><div id="userLogin"><p>برای استفاده از برنامه، با حساب کاربری خود وارد شوید.</p><label>نام کاربری</label><input id="loginUsername" autocomplete="username"><label>رمز عبور</label><input id="loginPassword" type="password" autocomplete="current-password"><button id="loginBtn" class="btn" style="width:100%;margin-top:16px">ورود به برنامه</button></div><div id="authError" role="alert"></div><button id="recoverAuthBtn" type="button" class="btn secondary" style="width:100%;margin-top:12px">بازیابی ورود مدیر (بدون حذف سوابق)</button><p class="hint" style="margin-top:14px">حساب‌ها و رمزها روی همین گوشی نگهداری می‌شوند. در صورت حذف داده‌های برنامه، اطلاعات ورود محلی نیز پاک می‌شود.</p></div></div><script>
 (function(){
  const showError=(message)=>{const e=document.getElementById('authError');if(e)e.textContent=message;};
  window.addEventListener('error',e=>{if(document.getElementById('authGate')?.style.display!=='none')showError('خطای اجرای برنامه: '+(e.message||'خطای ناشناخته')+(e.filename?' · '+e.filename.split('/').pop()+':'+e.lineno+':'+e.colno:'')+'؛ برای بررسی، متن خطا را یادداشت کن.');});
