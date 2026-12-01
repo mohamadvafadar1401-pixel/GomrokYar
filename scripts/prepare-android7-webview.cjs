@@ -50,7 +50,7 @@ if (!html.includes(polyfillMarker)) {
     '      return result;',
     '    };',
     '  }',
-    '  if (typeof Element !== "undefined") {
+    '  if (typeof Element !== "undefined") {',
     '    function legacyNode(value) { return value && typeof value === "object" && typeof value.nodeType === "number" ? value : document.createTextNode(String(value)); }',
     '    if (!Element.prototype.append) { Element.prototype.append = function () { for (var i = 0; i < arguments.length; i++) this.appendChild(legacyNode(arguments[i])); }; }',
     '    if (!Element.prototype.prepend) { Element.prototype.prepend = function () { for (var i = arguments.length - 1; i >= 0; i--) this.insertBefore(legacyNode(arguments[i]), this.firstChild); }; }',
