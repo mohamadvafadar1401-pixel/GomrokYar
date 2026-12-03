@@ -190,17 +190,23 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void pickBackupFile() {
             runOnUiThread(() -> {
-                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                // Prefer GET_CONTENT on Android 7-based virtual devices (including VMOS).
+                // Their DocumentsUI implementation may expose only Recent/Downloads and
+                // omit files copied into other shared-storage folders.
+                Intent picker = new Intent(Intent.ACTION_GET_CONTENT);
                 picker.addCategory(Intent.CATEGORY_OPENABLE);
                 picker.setType("*/*");
                 picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try {
                     startActivityForResult(picker, BACKUP_RESTORE_REQUEST);
-                } catch (Exception ignored) {
-                    picker.setAction(Intent.ACTION_GET_CONTENT);
+                } catch (Exception getContentUnavailable) {
+                    Intent fallback = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                    fallback.setType("*/*");
+                    fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     try {
-                        startActivityForResult(picker, BACKUP_RESTORE_REQUEST);
-                    } catch (Exception unavailable) {
+                        startActivityForResult(fallback, BACKUP_RESTORE_REQUEST);
+                    } catch (Exception openDocumentUnavailable) {
                         webView.evaluateJavascript("nativeBackupSelected(false, true)", null);
                     }
                 }
