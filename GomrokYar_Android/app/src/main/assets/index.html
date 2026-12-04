@@ -492,24 +492,20 @@ main.wrap{max-width:790px!important;padding:12px 14px 24px!important}
 @media(max-width:380px){#authCard{padding:20px!important;border-radius:22px!important}#authCard h2{font-size:18px!important}}
 </style>
 <style id="gomrokyar-exact-reference-home-banner">
-/* Exact user-provided dashboard artwork: show its upper banner crop without duplicating HTML labels. */
+/* Fixed dashboard artwork bundled for offline use. An intrinsic image works in older WebViews. */
 #homeTab .home-hero{
-  aspect-ratio:941 / 435;
   width:100%;
   height:auto;
   min-height:0!important;
   padding:0!important;
   border-radius:24px;
-  background-image:url('https://uploadkon.ir/uploads/c5a527_26file-00000000063081f4a534a111c3adb242.png'),url('customs-banner.svg')!important;
-  background-position:center top,center 56%;
-  background-size:100% auto,cover;
-  background-repeat:no-repeat;
+  background:#12283b!important;
   box-shadow:0 14px 32px #00152f88;
 }
+#homeTab .home-hero .customs-home-banner{display:block;width:100%;height:auto}
 #homeTab .home-hero:before,#homeTab .home-hero:after,
 #homeTab .home-hero .hero-topline,#homeTab .home-hero .hero-footer,
 #homeTab .home-hero .hero-atmosphere{display:none!important}
-@media(max-width:380px){#homeTab .home-hero{min-height:0!important;padding:0!important}}
 </style>
 <style id="goods-category-manager-style">
 .goods-category-add-grid{align-items:end}.goods-category-add-action{display:flex;align-items:end}.goods-category-add-action button{width:100%;min-height:44px}
@@ -597,6 +593,7 @@ body.registration-active{padding-bottom:12px!important}
 </script><div id="userManager"><div class="modal"><h2>مدیریت کاربران</h2><p class="hint">یک حساب مدیر و حداکثر پنج حساب کاربری قابل تعریف است.</p><div id="userList"></div><hr><h3>تعریف کاربر جدید</h3><label>نام کاربری</label><input id="newUsername" maxlength="32"><label>نام و نام خانوادگی / عنوان</label><input id="newDisplayName" maxlength="50"><label>رمز عبور (حداقل ۸ نویسه)</label><input id="newUserPassword" type="password"><div class="auth-toolbar"><button id="addUserBtn" class="btn">افزودن کاربر</button><button id="closeUserManager" class="btn secondary">بستن</button></div><div id="userManagerError" class="hint"></div></div></div><div id="customsPinModal" class="customs-pin-backdrop hide" role="dialog" aria-modal="true" aria-labelledby="customsPinTitle"><div class="customs-pin-card"><h2 id="customsPinTitle">تغییر گمرک</h2><p id="customsPinPrompt">برای تغییر گمرک، رمز مدیر را وارد کن.</p><label for="customsPinInput">رمز چهاررقمی مدیر</label><input id="customsPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div id="customsPinError" role="alert"></div><div class="customs-pin-actions"><button id="customsPinCancel" type="button" class="secondary">انصراف</button><button id="customsPinConfirm" type="button">تأیید و تغییر</button></div></div></div><header><div class="header-row"><button id="openDrawerBtn" class="menu-toggle" type="button" aria-label="بازکردن منو">☰</button><div class="header-titles"><h1>گمرکیار</h1></div><button id="headerHomeBtn" class="header-home-btn" type="button" data-tab="homeTab" aria-label="بازگشت به صفحه خانه">⌂ خانه</button><select id="customsSelect" aria-label="انتخاب گمرک" title="انتخاب گمرک"><option value="sheikh_saleh">شیخ صله</option><option value="parvizkhan">پرویزخان</option><option value="khosravi">خسروی</option><option value="somar">سومار</option><option value="shoshmi">شوشمی</option></select><button id="headerPassengerBtn" class="header-home-btn" type="button" data-tab="passengerTab" aria-label="ورود و خروج خودرو سواری">🚗 سواری</button></div></header><div id="drawerBackdrop" class="drawer-backdrop"></div><aside id="appDrawer" class="side-drawer" aria-label="منوی برنامه"><div class="drawer-head"><strong>منوی گمرک شیخ صله</strong><button id="closeDrawerBtn" class="drawer-close" type="button">✕</button></div><button class="drawer-item drawer-home-item" type="button" data-tab="homeTab">⌂ خانه</button><button id="passengerRegisterDrawerBtn" class="drawer-item" type="button">🚗 ثبت‌نام خودرو سواری 🔐</button><div id="activeUserLabel" class="drawer-user">کاربر فعال</div><details class="drawer-account"><summary class="drawer-item">حساب کاربری من</summary><button id="manageUsersBtn" class="drawer-item secondary" type="button">مدیریت کاربران</button><button id="changeMyProfileBtn" class="drawer-item secondary" type="button">تغییر مشخصات</button><button id="changeMyPasswordBtn" class="drawer-item secondary" type="button">تغییر رمز عبور</button></details><button class="drawer-item" type="button" data-tab="registrationTab">ثبت اطلاعات</button><button id="goSearchBtn" class="drawer-item" type="button" data-tab="searchTab">آمار روزانه</button><button class="drawer-item" type="button" data-tab="holidayTab">مدیریت تعطیلات</button><button class="drawer-item" type="button" data-tab="deletedTab">سوابق حذف</button><button class="drawer-item" type="button" data-tab="reportTab">گزارش‌گیری</button><button class="drawer-item" type="button" data-tab="backupTab">پشتیبان</button><button class="drawer-item" type="button" data-tab="historyTab">جستجوی سوابق</button><button class="drawer-item" type="button" data-tab="topTrucksTab">پرترددترین کامیون‌ها</button><button id="goodsCategoryManagerDrawerBtn" class="drawer-item" type="button">🗂 مدیریت ثبت</button><button id="lockAppBtn" class="drawer-item" type="button">قفل برنامه / خروج</button></aside><main class="wrap">
 <div id="homeTab">
 <section class="home-hero" aria-label="گمرکیار">
+  <img class="customs-home-banner" src="customs-home-banner.jpg" alt="ورودی گمرک با پرچم ایران و پرچم گمرک جمهوری اسلامی ایران" width="1440" height="450">
   <div class="hero-atmosphere" aria-hidden="true"></div>
   <div class="hero-topline">
     <div class="hero-brand-mark" aria-hidden="true"><span>⚖</span></div>
