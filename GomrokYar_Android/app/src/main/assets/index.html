@@ -3142,6 +3142,7 @@ async function authWrite(v){
  const bridge=window.AndroidBridge;
  if(bridge&&typeof bridge.writeAuthUsers==='function'&&!bridge.writeAuthUsers(JSON.stringify(v))){
   throw new Error('ذخیره نسخه پشتیبان حساب کاربری در حافظه داخلی دستگاه انجام نشد.');
+ }
 }
 function authNormalize(v){return String(v||'').trim().toLowerCase()}
 async function hashPassword(password,salt){
