@@ -3317,7 +3317,7 @@ outForm.addEventListener('submit',async e=>{e.preventDefault();const save=$('whO
 
 function correctionUnitSelect(value){const s=unitSelect();s.value=value||units[0];return s}
 function correctionLineEditor(mode,source,line){
- const row=node('div','wh-item-row wh-correction-row');
+ const row=node('div','wh-item-row wh-correction-row');row.dataset.lineId=line?.id||'';
  let item,unit;
  if(mode==='inbound'){
   item=input('شرح قلم کالا');item.value=line?.item||'';unit=correctionUnitSelect(line?.unit);
@@ -3364,19 +3364,13 @@ function openCorrectionEditor(record,card,mode){
    if(next.some(x=>!Number.isFinite(x.qty)||x.qty<=0))throw Error('مقدار همه اقلام باید بیشتر از صفر باشد.');
    if(mode==='inbound'){
     if(next.some(x=>!x.item||!x.unit))throw Error('شرح و واحد تمام اقلام را کامل کن.');
-    const old=source.lines,kept=[];
-    const oldToNew=new Map();
-    next.forEach((x,i)=>{const oldLine=old.find(y=>y.id===x.id);});
-    // Existing rows retain identity by their rendered order; new rows receive new IDs.
+    const old=source.lines;
+    // Keep each row's original line ID so deleting a preceding row never changes its identity.
     const originalRows=[...rows.querySelectorAll('.wh-correction-row')];
-    const retainedIds=new Set();
-    next.forEach((x,i)=>{const prior=current[i];});
     const newLines=[];
-    originalRows.forEach((r,i)=>{
-      const x=r._correctionRead(),prior=current[i];
-      const id=prior?.id||makeId();
+    originalRows.forEach(r=>{
+      const x=r._correctionRead(),id=r.dataset.lineId||makeId();
       newLines.push({id,item:x.item,unit:x.unit,qty:x.qty});
-      if(prior?.id)retainedIds.add(prior.id);
     });
     const exits=movements.filter(x=>x.direction==='outbound'&&x.sourceInboundId===source.id);
     const totals=new Map();
