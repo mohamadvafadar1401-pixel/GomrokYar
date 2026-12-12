@@ -179,6 +179,46 @@ public class MainActivity extends Activity {
     }
 
     private class ReportBridge {
+        // Durable fallback for the local account list on Android WebView builds.
+        // The file stays inside the app's private internal storage.
+        @JavascriptInterface public synchronized String readAuthUsers() {
+            File file = new File(getFilesDir(), "gomrokyar-auth-users.json");
+            if (!file.isFile()) return null;
+            StringBuilder value = new StringBuilder();
+            try (Reader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
+                char[] buffer = new char[4096];
+                int count;
+                while ((count = reader.read(buffer)) != -1) value.append(buffer, 0, count);
+                return value.toString();
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+
+        @JavascriptInterface public synchronized boolean writeAuthUsers(String json) {
+            if (json == null || json.length() > 2 * 1024 * 1024) return false;
+            File target = new File(getFilesDir(), "gomrokyar-auth-users.json");
+            File temporary = new File(getFilesDir(), "gomrokyar-auth-users.tmp");
+            try {
+                try (FileOutputStream output = new FileOutputStream(temporary, false)) {
+                    output.write(json.getBytes(StandardCharsets.UTF_8));
+                    output.flush();
+                    output.getFD().sync();
+                }
+                if (target.exists() && !target.delete()) {
+                    temporary.delete();
+                    return false;
+                }
+                if (!temporary.renameTo(target)) {
+                    temporary.delete();
+                    return false;
+                }
+                return true;
+            } catch (Exception ignored) {
+                temporary.delete();
+                return false;
+            }
+        }
         @JavascriptInterface public String convertPersianDate(int year, int month, int day, boolean toGregorian) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return "";
             try {
