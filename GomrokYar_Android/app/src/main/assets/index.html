@@ -3006,7 +3006,7 @@ async function writeRestoredRecords(records,minimumEntryNo,metadata){
  if(records.length){
   await new Promise((resolve,reject)=>{
    const transaction=customsRecordsDb.transaction('records','readwrite'),store=transaction.objectStore('records');
-   records.forEach(record=>{record.entryNo=number++;store.add(record)});
+   records.forEach(record=>{record.entryNo=number++;store.put(record)});
    transaction.oncomplete=resolve;transaction.onerror=()=>reject(transaction.error||new Error('Import records failed'));transaction.onabort=()=>reject(transaction.error||new Error('Import transaction aborted'));
   });
  }
@@ -3074,7 +3074,7 @@ async function restoreBackup(file){
         record._syncKey=key;
         batch.push(record);batchSize+=length;
       }
-      if(batch.length>=50||batchSize>=1048576||position%100===0)return flush(position);
+      if(batch.length>=10||batchSize>=262144||position%50===0)return flush(position);
     });
     await flush(count);
     await writeRestoredRecords([],maxNo+1,metadata);
@@ -3085,10 +3085,10 @@ async function restoreBackup(file){
   }catch(error){
     console.error('Backup restore failed',error);
     status.textContent=added
-      ? 'بازیابی متوقف شد. '+added.toLocaleString('fa-IR')+' سابقه ذخیره شد. برای ادامه همین فایل را دوباره انتخاب کن.'
+      ? 'بازیابی متوقف شد. '+added.toLocaleString('fa-IR')+' سابقه ذخیره شد. برای ادامه همین فایل را دوباره انتخاب کن. علت: '+String(error&&error.message||'خطای نامشخص').slice(0,120)
       : error.message==='gzip_unsupported'?'این مرورگر امکان بازکردن GZIP را ندارد.'
       : error.message==='invalid_records'?'ساختار بعضی سوابق معتبر نیست. هیچ سابقه‌ای اضافه نشد.'
-      : 'خواندن یا بازیابی فایل انجام نشد. نوع فایل، سالم بودن آن و فضای آزاد دستگاه را بررسی کن.';
+      : 'خواندن یا بازیابی فایل انجام نشد. علت: '+String(error&&error.message||'خطای نامشخص').slice(0,120);
   }finally{
     if(!file)window.AndroidBridge.releaseBackupInput();
     setBackupRestoreBusy(false);
@@ -3116,8 +3116,33 @@ $('importFile').onchange=event=>{
 };
 let currentUser=null;
 const AUTH_KEY='localUsers_v1';
-const authRead=()=>setting(AUTH_KEY);
-const authWrite=v=>setting(AUTH_KEY,v);
+async function authRead(){
+ let users=await setting(AUTH_KEY);
+ const bridge=window.AndroidBridge;
+ if(Array.isArray(users)&&users.length){
+  try{if(bridge&&typeof bridge.writeAuthUsers==='function')bridge.writeAuthUsers(JSON.stringify(users))}catch(error){console.warn('Native account backup sync failed',error)}
+  return users;
+ }
+ try{
+  if(bridge&&typeof bridge.readAuthUsers==='function'){
+   const raw=bridge.readAuthUsers();
+   if(raw){
+    const recovered=JSON.parse(raw);
+    if(Array.isArray(recovered)&&recovered.length){
+     await setting(AUTH_KEY,recovered);
+     return recovered;
+    }
+   }
+  }
+ }catch(error){console.warn('Native account recovery failed',error)}
+ return users;
+}
+async function authWrite(v){
+ await setting(AUTH_KEY,v);
+ const bridge=window.AndroidBridge;
+ if(bridge&&typeof bridge.writeAuthUsers==='function'&&!bridge.writeAuthUsers(JSON.stringify(v))){
+  throw new Error('ذخیره نسخه پشتیبان حساب کاربری در حافظه داخلی دستگاه انجام نشد.');
+}
 function authNormalize(v){return String(v||'').trim().toLowerCase()}
 async function hashPassword(password,salt){
  if(!window.crypto?.subtle)throw new Error('این نسخه از محیط برنامه امکان رمزنگاری امن را ندارد. برنامه را به‌روزرسانی کنید.');
