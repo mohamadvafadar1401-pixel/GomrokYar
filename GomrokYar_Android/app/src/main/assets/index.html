@@ -703,7 +703,7 @@ body.registration-active{padding-bottom:12px!important}
 <section class="panel"><div class="wh-page-head"><div><h2>انبارداری</h2><p class="hint">ثبت ورود، خروج و کنترل موجودی هر مجوز بارگیری</p></div></div><div class="wh-nav"><button type="button" data-wh-view="inbound" class="active">ورود به انبار</button><button type="button" data-wh-view="outbound">خروج از انبار</button><button type="button" data-wh-view="report">گزارش‌گیری</button></div></section>
 <div id="whView_inbound"><section class="panel"><h2>ثبت ورود به انبار</h2><form id="whInForm"><div class="wh-grid"><div class="wh-field"><label for="whInWarehouse">انتخاب انبار</label><select id="whInWarehouse" required><option value="">انتخاب انبار</option></select></div><div class="wh-field"><label for="whInPermit">شماره مجوز بارگیری ورودی</label><input id="whInPermit" inputmode="numeric" required></div><div class="wh-field"><label for="whInDate">تاریخ شمسی ورود</label><input id="whInDate" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۱" required></div><div class="wh-field wh-span"><label>شماره پلاک خودرو</label><div id="whInPlate"></div></div><div id="whInWeights" class="wh-grid wh-span"></div></div><div class="wh-lines-head"><h3>اقلام و مقادیر ورودی</h3><button id="whInAddLine" type="button" class="wh-add-line">＋ افزودن قلم</button></div><div id="whInLines" class="wh-lines"></div><div class="wh-actions"><button id="whInSave" type="submit">ثبت ورود به انبار</button></div><div id="whInStatus" class="status"></div></form></section></div>
 <div id="whView_outbound" class="hide"><section class="panel"><h2>ثبت خروج از انبار</h2><form id="whOutForm"><div class="wh-grid"><div class="wh-field"><label for="whOutWarehouse">انتخاب انبار</label><select id="whOutWarehouse" required><option value="">انتخاب انبار</option></select></div><div class="wh-field"><label for="whOutSource">مجوز بارگیری ورودی دارای موجودی</label><select id="whOutSource" required><option value="">ابتدا انبار را انتخاب کن</option></select></div><div class="wh-field"><label for="whOutPermit">شماره مجوز بارگیری خروجی</label><input id="whOutPermit" inputmode="numeric" required></div><div class="wh-field"><label for="whOutDate">تاریخ شمسی خروج</label><input id="whOutDate" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۱" required></div><div class="wh-field wh-span"><label>شماره پلاک حامل خروجی</label><div id="whOutPlate"></div></div><div id="whOutWeights" class="wh-grid wh-span"></div></div><div class="wh-lines-head"><h3>اقلام و مقادیر خروجی</h3><button id="whOutAddLine" type="button" class="wh-add-line">＋ افزودن قلم</button></div><p class="hint">فقط اقلام دارای موجودی از مجوز ورودی انتخاب‌شده نمایش داده می‌شوند؛ مقدار خروجی نمی‌تواند از مانده بیشتر باشد.</p><div id="whOutLines" class="wh-lines"><div class="wh-empty">ابتدا انبار و مجوز ورود را انتخاب کن.</div></div><div class="wh-actions"><button id="whOutSave" type="submit">ثبت خروج از انبار</button></div><div id="whOutStatus" class="status"></div></form></section></div>
-<div id="whView_report" class="hide"><section class="panel"><h2>گزارش ورود و خروج انبار</h2><p class="hint">شماره مجوز ورود یا شماره مجوز خروج را وارد کن؛ گزارش، انبار، تاریخ ورود، اقلام، خروج‌های مرتبط، پلاک حامل و مانده را نمایش می‌دهد.</p><div class="wh-report-search"><div class="wh-field"><label for="whReportSearch">شماره مجوز ورود یا خروج</label><input id="whReportSearch" inputmode="numeric" placeholder="شماره مجوز را وارد کن"></div><button id="whReportSearchBtn" type="button">جست‌وجو</button><button id="whReportExport" type="button" class="secondary">خروجی اکسل</button></div><div id="whReportResults" class="wh-report-results"></div></section></div></div></main><nav class="app-nav" aria-label="منوی اصلی گمرکیار">
+<div id="whView_report" class="hide"><section class="panel"><h2>گزارش ورود و خروج انبار</h2><p class="hint">شماره مجوز ورود یا شماره مجوز خروج را وارد کن؛ گزارش، انبار، تاریخ ورود، اقلام، خروج‌های مرتبط، پلاک حامل و مانده را نمایش می‌دهد.</p><div class="wh-report-search"><div class="wh-field"><label for="whReportSearch">شماره مجوز ورود یا خروج</label><input id="whReportSearch" inputmode="numeric" placeholder="شماره مجوز را وارد کن"></div><button id="whReportSearchBtn" type="button">جست‌وجو</button><button id="whReportExport" type="button" class="secondary">خروجی اکسل</button></div><div id="whReportResults" class="wh-report-results"></div><div class="wh-actions"><button id="whCorrectionToggle" type="button" class="secondary">اصلاح شماره مجوز</button></div><section id="whCorrectionPanel" class="panel hide"><h2>اصلاح شماره مجوز</h2><p class="hint">شماره مجوز ورود یا خروج را جست‌وجو کن. اصلاح اقلام، موجودی و اطلاعات خروج‌های وابسته را به‌صورت خودکار تطبیق می‌دهد.</p><div class="wh-report-search"><div class="wh-field"><label for="whCorrectionSearch">شماره مجوز</label><input id="whCorrectionSearch" inputmode="numeric" placeholder="شماره مجوز را وارد کن"></div><button id="whCorrectionSearchBtn" type="button">جست‌وجو</button></div><div id="whCorrectionResults" class="wh-report-results"></div></section></section></div></div></main><nav class="app-nav" aria-label="منوی اصلی گمرکیار">
 <button type="button" class="active" data-tab="homeTab" aria-current="page"><span aria-hidden="true">⌂</span>خانه</button>
 <button type="button" data-tab="registrationTab"><span aria-hidden="true">＋</span>ثبت</button>
 <button type="button" data-tab="historyTab"><span aria-hidden="true">≡</span>سوابق</button>
@@ -3314,12 +3314,147 @@ function setupWarehouseForms(){if($('whInForm')?.dataset.ready)return;const inFo
 inForm.addEventListener('submit',async e=>{e.preventDefault();const save=$('whInSave');save.disabled=true;try{const warehouseId=$('whInWarehouse').value,permit=digits($('whInPermit').value).trim(),date=digits($('whInDate').value).trim(),plate=plateValue($('whInPlate').firstChild),w=inWeights.read();if(!definitions.some(x=>x.id===warehouseId))throw Error('انبار را انتخاب کن.');if(!permit)throw Error('شماره مجوز بارگیری ورودی را وارد کن.');if(movements.some(m=>m.direction==='inbound'&&norm(m.permit)===norm(permit)))throw Error('این شماره مجوز قبلاً به‌عنوان ورود به انبار ثبت شده است.');if(!validDate(date))throw Error('تاریخ شمسی را به شکل صحیح وارد کن.');if(!plate.complete)throw Error('شماره پلاک را کامل وارد کن.');if(!w.first||!w.second||w.second<w.first)throw Error('مقادیر توزین را صحیح وارد کن؛ توزین دوم نباید کمتر از اول باشد.');const lines=collectInboundLines($('whInLines'));movements.push({id:makeId(),direction:'inbound',warehouseId,permit,date,plate:plate.display,first:w.first,second:w.second,net:w.second-w.first,lines,createdAt:Date.now()});await saveMoves();inForm.reset();$('whInDate').value=today();$('whInPlate').firstChild._clear();$('whInLines').replaceChildren();addItemRow($('whInLines'),'inbound');$('whInStatus').textContent='ورود به انبار با موفقیت ثبت شد.';renderWarehousePage()}catch(err){$('whInStatus').textContent=err.message||'ثبت ورود انجام نشد.'}finally{save.disabled=false}});
 outForm.addEventListener('submit',async e=>{e.preventDefault();const save=$('whOutSave');save.disabled=true;try{const warehouseId=$('whOutWarehouse').value,source=movements.find(m=>m.id===$('whOutSource').value),permit=digits($('whOutPermit').value).trim(),date=digits($('whOutDate').value).trim(),plate=plateValue($('whOutPlate').firstChild),w=outWeights.read();if(!source||source.direction!=='inbound'||source.warehouseId!==warehouseId)throw Error('مجوز ورود معتبر را انتخاب کن.');if(!permit)throw Error('شماره مجوز بارگیری خروجی را وارد کن.');if(!validDate(date))throw Error('تاریخ شمسی را به شکل صحیح وارد کن.');if(!plate.complete)throw Error('پلاک حامل خروجی را کامل وارد کن.');if(!w.first||!w.second||w.second<w.first)throw Error('مقادیر توزین را صحیح وارد کن؛ توزین دوم نباید کمتر از اول باشد.');const rows=[...$('whOutLines').querySelectorAll('.wh-item-row')],requested=new Map(),lines=[];for(const row of rows){const x=row._get();if(x.sourceLineIndex<0||!Number.isFinite(x.qty)||x.qty<=0)throw Error('برای هر ردیف قلم و مقدار خروجی را انتخاب کن.');requested.set(x.sourceLineIndex,(requested.get(x.sourceLineIndex)||0)+x.qty);const line=source.lines[x.sourceLineIndex];if(!line)throw Error('قلم انتخاب‌شده در مجوز ورودی وجود ندارد.');lines.push({sourceLineIndex:x.sourceLineIndex,item:line.item,unit:line.unit,qty:x.qty})}if(!lines.length)throw Error('حداقل یک قلم برای خروج اضافه کن.');const remaining=available(source);for(const [idx,qty] of requested){if(qty>remaining[idx].remaining+1e-9)throw Error('مقدار خروجی از موجودی قلم '+remaining[idx].item+' بیشتر است. مانده: '+remaining[idx].remaining+' '+remaining[idx].unit)}movements.push({id:makeId(),direction:'outbound',warehouseId,sourceInboundId:source.id,sourcePermit:source.permit,permit,date,plate:plate.display,first:w.first,second:w.second,net:w.second-w.first,lines,createdAt:Date.now()});await saveMoves();outForm.reset();$('whOutDate').value=today();$('whOutPlate').firstChild._clear();$('whOutLines').replaceChildren();$('whOutStatus').textContent='خروج از انبار با موفقیت ثبت شد و موجودی مجوز ورودی به‌روزرسانی شد.';renderWarehousePage()}catch(err){$('whOutStatus').textContent=err.message||'ثبت خروج انجام نشد.'}finally{save.disabled=false}});
 }
+
+function correctionUnitSelect(value){const s=unitSelect();s.value=value||units[0];return s}
+function correctionLineEditor(mode,source,line){
+ const row=node('div','wh-item-row wh-correction-row');
+ let item,unit;
+ if(mode==='inbound'){
+  item=input('شرح قلم کالا');item.value=line?.item||'';unit=correctionUnitSelect(line?.unit);
+ }else{
+  item=document.createElement('select');
+  const first=document.createElement('option');first.value='';first.textContent='انتخاب قلم از مجوز ورود';item.append(first);
+  (source.lines||[]).forEach((x,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=x.item+' · '+x.unit;item.append(o)});
+  item.value=String(line?.sourceLineIndex??'');
+  unit=node('span','wh-fixed-unit',line?.unit||'—');
+ }
+ const qty=input('مقدار','number');qty.min='0.001';qty.step='any';qty.inputMode='decimal';qty.className='wh-qty';qty.value=line?String(line.qty):'';
+ const remove=button('حذف قلم','wh-remove',()=>row.remove());
+ row.append(field(mode==='inbound'?'شرح کالا':'قلم مجوز ورود',item),field('واحد',unit),field('مقدار',qty),remove);
+ row._correctionRead=()=>mode==='inbound'?{item:item.value.trim(),unit:unit.value,qty:Number(digits(qty.value))}:{sourceLineIndex:item.value===''?-1:Number(item.value),qty:Number(digits(qty.value))};
+ if(mode==='outbound')item.addEventListener('change',()=>{const x=source.lines[Number(item.value)];unit.textContent=x?x.unit:'—'});
+ return row;
+}
+function correctionCard(title,subtitle,record,mode){
+ const card=node('section','wh-report-card'),head=node('div','wh-lines-head');
+ head.append(node('h3','',title),node('span','small',subtitle));card.append(head);
+ const host=node('div','wh-report-lines');
+ (record.lines||[]).forEach((line,i)=>host.append(node('p','',line.item+' · '+line.qty+' '+line.unit)));
+ const actions=node('div','wh-actions'),edit=button('ویرایش اقلام','secondary',()=>openCorrectionEditor(record,card,mode));
+ actions.append(edit);card.append(host,actions);return card;
+}
+function openCorrectionEditor(record,card,mode){
+ card.querySelector('.wh-correction-editor')?.remove();
+ const source=mode==='outbound'?movements.find(x=>x.id===record.sourceInboundId):record;
+ if(!source){alert('مجوز ورود مبنای این خروج پیدا نشد.');return}
+ // Attach stable identities to inbound lines so outbound references survive edits/reordering.
+ (source.lines||[]).forEach((line,i)=>{if(!line.id)line.id=makeId()});
+ if(mode==='inbound'){
+  movements.filter(x=>x.direction==='outbound'&&x.sourceInboundId===source.id).forEach(out=>(out.lines||[]).forEach(x=>{if(!x.sourceLineId&&source.lines[x.sourceLineIndex])x.sourceLineId=source.lines[x.sourceLineIndex].id}));
+ }
+ const editor=node('div','wh-correction-editor'),rows=node('div','wh-lines');
+ const current=record.lines||[];
+ current.forEach(line=>rows.append(correctionLineEditor(mode,source,line)));
+ const add=button('＋ افزودن قلم','secondary',()=>rows.append(correctionLineEditor(mode,source,null)));
+ const save=button('ذخیره اصلاحات','',async()=>{
+  save.disabled=true;
+  try{
+   const next=[...rows.querySelectorAll('.wh-correction-row')].map(r=>r._correctionRead());
+   if(!next.length)throw Error('حداقل یک قلم باید باقی بماند.');
+   if(next.some(x=>!Number.isFinite(x.qty)||x.qty<=0))throw Error('مقدار همه اقلام باید بیشتر از صفر باشد.');
+   if(mode==='inbound'){
+    if(next.some(x=>!x.item||!x.unit))throw Error('شرح و واحد تمام اقلام را کامل کن.');
+    const old=source.lines,kept=[];
+    const oldToNew=new Map();
+    next.forEach((x,i)=>{const oldLine=old.find(y=>y.id===x.id);});
+    // Existing rows retain identity by their rendered order; new rows receive new IDs.
+    const originalRows=[...rows.querySelectorAll('.wh-correction-row')];
+    const retainedIds=new Set();
+    next.forEach((x,i)=>{const prior=current[i];});
+    const newLines=[];
+    originalRows.forEach((r,i)=>{
+      const x=r._correctionRead(),prior=current[i];
+      const id=prior?.id||makeId();
+      newLines.push({id,item:x.item,unit:x.unit,qty:x.qty});
+      if(prior?.id)retainedIds.add(prior.id);
+    });
+    const exits=movements.filter(x=>x.direction==='outbound'&&x.sourceInboundId===source.id);
+    const totals=new Map();
+    exits.forEach(out=>(out.lines||[]).forEach(line=>{
+      const id=line.sourceLineId||old[line.sourceLineIndex]?.id;
+      if(id)totals.set(id,(totals.get(id)||0)+(Number(line.qty)||0));
+    }));
+    for(const [id,qty] of totals){
+      const ni=newLines.findIndex(x=>x.id===id);
+      if(ni<0&&qty>0)throw Error('قلمی که از آن خروج ثبت شده قابل حذف نیست؛ ابتدا اقلام خروج وابسته را اصلاح یا حذف کن.');
+      if(ni>=0&&qty>newLines[ni].qty+1e-9)throw Error('مقدار ورود قلم «'+newLines[ni].item+'» از مجموع خروج‌های ثبت‌شده کمتر است.');
+    }
+    const indexById=new Map(newLines.map((x,i)=>[x.id,i]));
+    exits.forEach(out=>{
+      out.sourcePermit=source.permit;
+      out.lines=(out.lines||[]).filter(line=>{
+       const id=line.sourceLineId||old[line.sourceLineIndex]?.id;
+       if(!indexById.has(id))return false;
+       const i=indexById.get(id),base=newLines[i];
+       line.sourceLineId=id;line.sourceLineIndex=i;line.item=base.item;line.unit=base.unit;
+       return true;
+      });
+    });
+    source.lines=newLines;
+   }else{
+    const rowsNow=[...rows.querySelectorAll('.wh-correction-row')],requested=new Map(),newLines=[];
+    const before=new Map();
+    (record.lines||[]).forEach(x=>before.set(x.sourceLineIndex,(before.get(x.sourceLineIndex)||0)+(Number(x.qty)||0)));
+    next.forEach((x,i)=>{
+      if(x.sourceLineIndex<0||!source.lines[x.sourceLineIndex])throw Error('قلم معتبر از مجوز ورود انتخاب کن.');
+      requested.set(x.sourceLineIndex,(requested.get(x.sourceLineIndex)||0)+x.qty);
+      const base=source.lines[x.sourceLineIndex];
+      newLines.push({sourceLineId:base.id||((base.id=makeId())),sourceLineIndex:x.sourceLineIndex,item:base.item,unit:base.unit,qty:x.qty});
+    });
+    const remaining=available(source);
+    for(const [idx,qty] of requested){
+      const allowance=(remaining[idx]?.remaining||0)+(before.get(idx)||0);
+      if(qty>allowance+1e-9)throw Error('مقدار خروجی از موجودی مجاز قلم «'+source.lines[idx].item+'» بیشتر است. مانده قابل ثبت: '+allowance+' '+source.lines[idx].unit);
+    }
+    record.lines=newLines;record.sourcePermit=source.permit;record.warehouseId=source.warehouseId;
+   }
+   await saveMoves();renderWarehousePage();renderCorrectionResults();
+  }catch(e){alert(e.message||'ذخیره اصلاحات انجام نشد.');save.disabled=false}
+ });
+ const cancel=button('انصراف','secondary',()=>editor.remove());
+ editor.append(node('p','hint',mode==='inbound'?'تغییر شرح، واحد یا مقدار ورود، مشخصات خروج‌های وابسته را نیز به‌روزرسانی می‌کند. حذف قلم دارای خروج ثبت‌شده مجاز نیست.':'با تغییر یا حذف اقلام خروجی، موجودی مجوز ورود به‌صورت خودکار دوباره محاسبه می‌شود.'),rows,add,node('div','wh-actions',''),save,cancel);
+ card.append(editor);
+}
+function renderCorrectionResults(){
+ const box=$('whCorrectionResults');if(!box)return;box.replaceChildren();
+ const q=norm($('whCorrectionSearch')?.value||'');
+ if(!q){box.append(node('div','wh-empty','شماره مجوز را وارد و جست‌وجو کن.'));return}
+ const ins=movements.filter(x=>x.direction==='inbound'&&norm(x.permit)===q);
+ const outs=movements.filter(x=>x.direction==='outbound'&&norm(x.permit)===q);
+ const sources=new Map();
+ ins.forEach(x=>sources.set(x.id,x));
+ outs.forEach(x=>{const s=movements.find(m=>m.id===x.sourceInboundId);if(s)sources.set(s.id,s)});
+ if(!sources.size){box.append(node('div','wh-empty','مجوزی با این شماره پیدا نشد.'));return}
+ sources.forEach(source=>{
+  const inboundMatch=ins.some(x=>x.id===source.id);
+  box.append(correctionCard('مجوز ورود '+source.permit,warehouseName(source.warehouseId)+' · '+source.date,source,'inbound'));
+  movements.filter(x=>x.direction==='outbound'&&x.sourceInboundId===source.id&&(inboundMatch||outs.some(y=>y.id===x.id))).forEach(out=>{
+   box.append(correctionCard('مجوز خروج '+out.permit,'پلاک '+out.plate+' · '+out.date,out,'outbound'));
+  });
+ });
+}
+function toggleCorrectionPanel(){
+ const panel=$('whCorrectionPanel');if(!panel)return;
+ panel.classList.toggle('hide');
+ if(!panel.classList.contains('hide')){$('whCorrectionSearch')?.focus();renderCorrectionResults()}
+}
+
 function matchingReport(){const q=norm($('whReportSearch')?.value||'');let ins=movements.filter(m=>m.direction==='inbound'),outs=movements.filter(m=>m.direction==='outbound');if(q){const matchIn=ins.filter(m=>norm(m.permit).includes(q)),matchOut=outs.filter(m=>norm(m.permit).includes(q)),ids=new Set(matchIn.map(x=>x.id));matchOut.forEach(x=>ids.add(x.sourceInboundId));ins=ins.filter(x=>ids.has(x.id));outs=outs.filter(x=>ids.has(x.sourceInboundId)&&(!matchOut.length||matchOut.some(y=>y.id===x.id)||matchIn.some(y=>y.id===x.sourceInboundId)))}return {ins,outs}}
 function renderWarehouseHistory(){const box=$('whReportResults');if(!box)return;box.replaceChildren();const {ins,outs}=matchingReport();if(!ins.length){box.append(node('div','wh-empty','موردی برای نمایش پیدا نشد.'));return}ins.sort((a,b)=>b.createdAt-a.createdAt).forEach(m=>{const card=node('section','wh-report-card');card.append(node('h3','','مجوز ورود '+m.permit),node('p','', 'تاریخ '+m.date+' · '+warehouseName(m.warehouseId)+' · پلاک '+m.plate));const lines=node('div','wh-report-lines'),remaining=available(m);(m.lines||[]).forEach((line,i)=>lines.append(node('p','',line.item+': ورود '+line.qty+' '+line.unit+' | مانده '+(remaining[i]?.remaining??0)+' '+line.unit)));outs.filter(o=>o.sourceInboundId===m.id).sort((a,b)=>a.createdAt-b.createdAt).forEach(o=>{const detail=node('div','wh-report-out');detail.append(node('strong','','خروج '+o.permit),node('span','',o.date+' · پلاک '+o.plate));(o.lines||[]).forEach(line=>detail.append(node('small','',line.item+': '+line.qty+' '+line.unit)));lines.append(detail)});card.append(lines);box.append(card)})}
 function reportRows(){const {ins,outs}=matchingReport(),rows=[['مجوز ورود','تاریخ ورود','انبار','محل','جایگاه','پلاک ورود','شرح کالا','واحد','مقدار ورودی','مجوز خروج','تاریخ خروج','پلاک خروج','مقدار خروج','مانده']];ins.forEach(i=>{const remaining=available(i),related=outs.filter(o=>o.sourceInboundId===i.id),wh=definitions.find(w=>w.id===i.warehouseId)||{};(i.lines||[]).forEach((line,idx)=>{const matches=related.flatMap(o=>(o.lines||[]).filter(x=>x.sourceLineIndex===idx).map(x=>({o,x})));if(!matches.length)rows.push([i.permit,i.date,warehouseName(i.warehouseId),wh.location||'',wh.position||'',i.plate,line.item,line.unit,String(line.qty),'','','','',String(remaining[idx]?.remaining??0)]);else matches.forEach(({o,x})=>rows.push([i.permit,i.date,warehouseName(i.warehouseId),wh.location||'',wh.position||'',i.plate,line.item,line.unit,String(line.qty),o.permit,o.date,o.plate,String(x.qty),String(remaining[idx]?.remaining??0)]))})});return rows}
 function xmlEscape(v){return String(v??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
 async function exportWarehouseExcel(){const rows=reportRows();if(rows.length<=1){alert('برای این مجوز گزارشی وجود ندارد.');return}const col=n=>{let s='';while(n){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s};const sheet='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,j)=>'<c r="'+col(j+1)+(i+1)+'" t="inlineStr"><is><t xml:space="preserve">'+xmlEscape(v)+'</t></is></c>').join('')+'</row>').join('')+'</sheetData></worksheet>';const files=[{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'},{name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},{name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="گزارش انبار" sheetId="1" r:id="rId1"/></sheets></workbook>'},{name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},{name:'xl/worksheets/sheet1.xml',data:sheet}];const bytes=await zipStore(files),name='گزارش-انبار-'+new Date().toISOString().slice(0,10)+'.xlsx',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';if(window.AndroidBridge&&typeof AndroidBridge.saveFile==='function'){let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+32768,bytes.length)));AndroidBridge.saveFile(name,mime,btoa(binary));alert('فایل اکسل گزارش انبار آماده شد.');return}const blob=new Blob([bytes],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-async function boot(){try{await loadData();initDefinitionForm();renderDefinitionList();setupWarehouseForms();$('whInDate').value=today();$('whOutDate').value=today();$('whReportSearch')?.addEventListener('input',renderWarehouseHistory);$('whReportSearchBtn')?.addEventListener('click',renderWarehouseHistory);$('whReportExport')?.addEventListener('click',exportWarehouseExcel);document.querySelectorAll('[data-wh-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.whView)));if($('whInLines')&&!$('whInLines').children.length)addItemRow($('whInLines'),'inbound')}catch(e){console.error('Warehouse module init',e);const status=$('warehouseDefStatus');if(status)status.textContent='بارگذاری انبارها انجام نشد: '+(e.message||e)}}
+async function boot(){try{await loadData();initDefinitionForm();renderDefinitionList();setupWarehouseForms();$('whInDate').value=today();$('whOutDate').value=today();$('whReportSearch')?.addEventListener('input',renderWarehouseHistory);$('whReportSearchBtn')?.addEventListener('click',renderWarehouseHistory);$('whReportExport')?.addEventListener('click',exportWarehouseExcel);$('whCorrectionToggle')?.addEventListener('click',toggleCorrectionPanel);$('whCorrectionSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();renderCorrectionResults()}});$('whCorrectionSearchBtn')?.addEventListener('click',renderCorrectionResults);document.querySelectorAll('[data-wh-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.whView)));if($('whInLines')&&!$('whInLines').children.length)addItemRow($('whInLines'),'inbound')}catch(e){console.error('Warehouse module init',e);const status=$('warehouseDefStatus');if(status)status.textContent='بارگذاری انبارها انجام نشد: '+(e.message||e)}}
 window.warehouseInitPage=initWarehousePage;
 window.warehouseBoot=boot;
 })();</script><script id="manager-accordion-init">(()=>{const root=document.getElementById("categoryManagerTab");if(!root)return;root.querySelectorAll(":scope>.panel").forEach(panel=>{if(panel.querySelector(":scope>details"))return;const title=panel.querySelector("h2")?.textContent?.trim()||"مدیریت";const details=document.createElement("details"),summary=document.createElement("summary"),content=document.createElement("div");summary.textContent=title;content.className="manager-accordion-content";[...panel.childNodes].forEach(node=>{if(node.nodeType===1&&node.tagName==="H2"){node.remove();return}if(node.nodeType===1&&node.classList.contains("goods-category-list-head")){const heading=node.querySelector("h2");if(heading)heading.remove()}content.append(node)});details.append(summary,content);panel.append(details)})})();</script></body></html>
