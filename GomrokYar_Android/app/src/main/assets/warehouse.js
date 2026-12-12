@@ -22,7 +22,44 @@ function openInbound(){return movements.filter(m=>m.direction==='inbound'&&defin
 function warehouseOptions(select){select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='انتخاب انبار';select.append(first);definitions.filter(w=>w.active!==false).forEach(w=>{const o=document.createElement('option');o.value=w.id;o.textContent=w.name+' · '+w.type+' · جایگاه '+w.position;select.append(o)})}
 function renderDefinitionList(){const list=$('warehouseDefinitionList'),count=$('warehouseDefinitionCount');if(!list)return;list.replaceChildren();count.textContent=definitions.length.toLocaleString('fa-IR')+' انبار';if(!definitions.length){list.append(node('div','wh-empty','هنوز انباری تعریف نشده است.'));return}definitions.forEach(w=>{const row=node('div','wh-definition-row'),info=node('div','wh-definition-info');info.append(node('strong','',w.name),node('small','',w.type+' · جایگاه '+w.position+(w.active===false?' · غیرفعال':'')));const action=button(w.active===false?'فعال‌سازی':'غیرفعال‌سازی','secondary',async()=>{w.active=w.active===false;await saveDefs();renderDefinitionList()});row.append(info,action);list.append(row)})}
 function initDefinitionForm(){const form=$('warehouseDefinitionAdd');if(!form||form.dataset.ready)return;form.dataset.ready='1';form.addEventListener('submit',async e=>{e.preventDefault();const name=digits($('warehouseDefName').value).trim(),type=$('warehouseDefType').value,position=digits($('warehouseDefPosition').value).trim();if(!name||!position){$('warehouseDefStatus').textContent='شماره انبار و شماره جایگاه را کامل کن.';return}if(definitions.some(w=>norm(w.name)===norm(name)&&norm(w.position)===norm(position))){$('warehouseDefStatus').textContent='این انبار با همین جایگاه قبلاً تعریف شده است.';return}definitions.push({id:makeId(),name,type,position,active:true,createdAt:Date.now()});await saveDefs();form.reset();$('warehouseDefStatus').textContent='انبار با موفقیت تعریف شد.';renderDefinitionList()})}
-function plateFields(){const box=node('div','wh-plate'),suffix=input('۳۳'),middle=input('۵۵۵'),city=input('۲۹');suffix.inputMode=middle.inputMode=city.inputMode='numeric';suffix.maxLength=2;middle.maxLength=3;city.maxLength=2;const p1=node('span','','ع'),p2=node('span','','ایران'),preview=node('div','wh-plate-preview','پلاک: —');box.append(suffix,p1,middle,p2,city,preview);[suffix,middle,city].forEach(x=>x.addEventListener('input',()=>{x.value=digits(x.value).replace(/\D/g,'').slice(0,x.maxLength);preview.textContent='پلاک: '+(suffix.value.length===2&&middle.value.length===3&&city.value.length===2?city.value+'ایران'+middle.value+'ع'+suffix.value:'—')}));box._get=()=>({complete:suffix.value.length===2&&middle.value.length===3&&city.value.length===2,display:(city.value+'ایران'+middle.value+'ع'+suffix.value).replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[Number(c)])});box._clear=()=>{suffix.value='';middle.value='';city.value='';preview.textContent='پلاک: —'};return box}
+function plateFields(){
+ const box=node('div','wh-plate'),suffix=input('۲۱'),middle=input('۵۵۵'),city=input('۲۹');
+ const letter=document.createElement('select'),iranLabel=node('span','','ایران'),cityWrap=node('div','wh-plate-city-wrap');
+ suffix.className='wh-plate-suffix';middle.className='wh-plate-middle';city.className='wh-plate-city';
+ suffix.inputMode=middle.inputMode=city.inputMode='numeric';suffix.maxLength=2;middle.maxLength=3;city.maxLength=2;
+ letter.className='wh-plate-letter';letter.setAttribute('aria-label','نوع پلاک / حرف پلاک');letter.style.cssText='width:66px;min-width:66px;padding:10px 3px;text-align:center;font-weight:800';
+ const defaults=['ع','K','L','J','سلیمانیه'];
+ let custom=[];try{const saved=JSON.parse(localStorage.getItem('gomrokyar_import_plate_letters_v1')||'[]');if(Array.isArray(saved))custom=saved.map(x=>String(x).trim().toUpperCase()).filter(x=>/^[A-Z]$/.test(x)&&!defaults.includes(x))}catch(_){}
+ [...new Set(defaults.concat(custom))].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;letter.append(option)});
+ const preview=node('div','wh-plate-preview','پلاک: —');
+ cityWrap.style.cssText='flex:1;min-width:0';cityWrap.append(city);
+ function mode(){return letter.value}
+ function isIran(){return mode()==='ع'}
+ function isSul(){return mode()==='سلیمانیه'}
+ function refresh(){
+  const iran=isIran(),sul=isSul(),iraqi=!iran;
+  suffix.classList.toggle('hide',sul);cityWrap.classList.toggle('hide',iraqi);iranLabel.classList.toggle('hide',iraqi);
+  middle.maxLength=iran?3:sul?6:5;middle.placeholder=iran?'۵۵۵':sul?'۵ یا ۶ رقم':'۱۲۳۴۵';
+  if(iraqi)city.value='';if(sul)suffix.value='';
+  updatePreview();
+ }
+ function persian(value){return String(value).replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[Number(c)])}
+ function data(){
+  const type=mode(),s=digits(suffix.value).replace(/\D/g,'').slice(0,2),m=digits(middle.value).replace(/\D/g,''),c=digits(city.value).replace(/\D/g,'').slice(0,2);
+  if(type==='ع'){const ok=s.length===2&&m.length===3&&c.length===2;return {complete:ok,display:ok?persian(c)+'ایران'+persian(m)+'ع'+persian(s):''}}
+  if(type==='سلیمانیه'){const ok=m.length===5||m.length===6;return {complete:ok,display:ok?'سلیمانیه '+persian(m):''}}
+  const ok=s.length===2&&m.length===5;return {complete:ok,display:ok?persian(s)+type+persian(m):''};
+ }
+ function updatePreview(){const p=data();preview.textContent='پلاک: '+(p.display||'—')}
+ suffix.addEventListener('input',()=>{suffix.value=digits(suffix.value).replace(/\D/g,'').slice(0,2);updatePreview();if(suffix.value.length===2&&!isSul())middle.focus()});
+ middle.addEventListener('input',()=>{middle.value=digits(middle.value).replace(/\D/g,'').slice(0,middle.maxLength);updatePreview();if(isIran()&&middle.value.length===3)city.focus()});
+ city.addEventListener('input',()=>{city.value=digits(city.value).replace(/\D/g,'').slice(0,2);updatePreview()});
+ letter.addEventListener('change',()=>{middle.value='';city.value='';if(isSul())suffix.value='';refresh();if(!isSul())middle.focus()});
+ box.append(suffix,letter,middle,iranLabel,cityWrap,preview);refresh();
+ box._get=()=>data();
+ box._clear=()=>{suffix.value='';middle.value='';city.value='';letter.value='ع';refresh()};
+ return box
+}
 const plateValue=box=>box?box._get():{complete:false,display:''};
 function weightFields(){const first=input('توزین اول','number'),second=input('توزین دوم','number');first.min=second.min='0';first.inputMode=second.inputMode='numeric';first.className=second.className='wh-weight';return {first,second,read:()=>({first:Number(digits(first.value)),second:Number(digits(second.value))})}}
 function addItemRow(container,mode,source){const row=node('div','wh-item-row'),item=mode==='inbound'?input('شرح قلم کالا'):document.createElement('select');if(mode==='outbound'){const opt=document.createElement('option');opt.value='';opt.textContent='انتخاب قلم از مجوز ورودی';item.append(opt);available(source).forEach(x=>{if(x.remaining<=0)return;const o=document.createElement('option');o.value=String(x.index);o.textContent=x.item+' · '+x.unit+' · مانده '+x.remaining.toLocaleString('fa-IR');item.append(o)})}const unit=mode==='inbound'?unitSelect():node('span','wh-fixed-unit','—'),qty=input('مقدار','number');qty.min='0.001';qty.step='any';qty.inputMode='decimal';qty.className='wh-qty';const remove=button('−','wh-remove',()=>{row.remove();if(mode==='outbound')updateOutboundAvailable()});row.append(field(mode==='inbound'?'شرح کالا':'قلم کالای مجوز ورودی',item),field('واحد',unit),field('تعداد / مقدار',qty),remove);row._get=()=>mode==='inbound'?{item:item.value.trim(),unit:unit.value,qty:Number(digits(qty.value))}:{sourceLineIndex:item.value===''?-1:Number(item.value),qty:Number(digits(qty.value))};row._qty=qty;container.append(row);if(mode==='outbound'){item.addEventListener('change',()=>{const v=available(source)[Number(item.value)];unit.textContent=v?v.unit:'—';updateOutboundAvailable()});qty.addEventListener('input',updateOutboundAvailable)}return row}
