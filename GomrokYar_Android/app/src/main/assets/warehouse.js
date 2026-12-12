@@ -83,7 +83,7 @@ function openCorrectionEditor(record,card,mode){
   save.disabled=true;
   try{
    const next=[...rows.querySelectorAll('.wh-correction-row')].map(r=>r._correctionRead());
-   if(!next.length)throw Error('حداقل یک قلم باید باقی بماند.');
+   if(mode==='inbound'&&!next.length)throw Error('مجوز ورود باید حداقل یک قلم داشته باشد.');
    if(next.some(x=>!Number.isFinite(x.qty)||x.qty<=0))throw Error('مقدار همه اقلام باید بیشتر از صفر باشد.');
    if(mode==='inbound'){
     if(next.some(x=>!x.item||!x.unit))throw Error('شرح و واحد تمام اقلام را کامل کن.');
