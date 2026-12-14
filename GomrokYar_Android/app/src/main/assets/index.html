@@ -827,8 +827,8 @@ setupImportManualPlate();
 function focusImportCategory(){const field=$('impInCategory');if(!field)return;try{field.focus({preventScroll:true})}catch(_){field.focus()}requestAnimationFrame(()=>{const rect=field.getBoundingClientRect(),viewHeight=window.visualViewport?.height||window.innerHeight,targetTop=viewHeight*.28,delta=rect.top-targetTop;if(Math.abs(delta)>8)window.scrollBy({top:delta,behavior:'smooth'})})}
 $('impInGoods')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();focusImportCategory()}});
 let importOriginPrefixMap=null,importOriginPrefixLoadPromise=null,lastAutoImportPrefix='',importOriginPrefixUpdateSeq=0;
-function normalizeImportOrigin(value){return String(value||'').trim().toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\\s+/g,' ')}
-function validImportOriginPrefix(value){const m=normalizeDigits(String(value||'')).match(/^(\\d{5,6})-(.+)$/);return m?m[1]:''}
+function normalizeImportOrigin(value){return String(value||'').trim().toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ')}
+function validImportOriginPrefix(value){const m=normalizeDigits(String(value||'')).match(/^(\d{5,6})-(.+)$/);return m?m[1]:''}
 async function loadImportOriginPrefixes(){
  if(importOriginPrefixMap)return importOriginPrefixMap;
  if(importOriginPrefixLoadPromise)return importOriginPrefixLoadPromise;
