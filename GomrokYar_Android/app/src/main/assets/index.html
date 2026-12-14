@@ -827,31 +827,36 @@ setupImportManualPlate();
 function focusImportCategory(){const field=$('impInCategory');if(!field)return;try{field.focus({preventScroll:true})}catch(_){field.focus()}requestAnimationFrame(()=>{const rect=field.getBoundingClientRect(),viewHeight=window.visualViewport?.height||window.innerHeight,targetTop=viewHeight*.28,delta=rect.top-targetTop;if(Math.abs(delta)>8)window.scrollBy({top:delta,behavior:'smooth'})})}
 $('impInGoods')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();focusImportCategory()}});
 $('impInOrigin')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('impInPermit').focus()}});
-let importOriginPrefixMap=null,importOriginPrefixConflicts=new Set(),lastAutoImportPrefix='';
+let importOriginPrefixMap=null,importOriginPrefixLoadPromise=null,importOriginPrefixConflicts=new Set(),lastAutoImportPrefix='';
 function normalizeImportOrigin(value){return String(value||'').trim().toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\\s+/g,' ')}
 function validImportOriginPrefix(value){const m=String(value||'').match(/^(\\d{5,6})-(.+)$/);return m?m[1]:''}
 async function loadImportOriginPrefixes(){
  if(importOriginPrefixMap)return importOriginPrefixMap;
- const saved=await setting('importOriginPrefixMap');
- const map={...(saved&&typeof saved==='object'?saved:{})},codes=new Map();
- const store=tx('records','readonly');
- const all=await new Promise((resolve,reject)=>{const q=store.getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
- all.forEach(r=>{
-  if(r.isDeleted||!(r.eventType==='import_entry_manual'||r.vehicleStatus==='import_weighed'))return;
-  const key=normalizeImportOrigin(r.originText),prefix=validImportOriginPrefix(r.permitNo);
-  if(!key||!prefix)return;
-  if(!codes.has(key))codes.set(key,new Set());codes.get(key).add(prefix);
- });
- codes.forEach((set,key)=>{
-  if(set.size===1){const code=[...set][0];if(!map[key])map[key]=code;}
-  else importOriginPrefixConflicts.add(key);
- });
- importOriginPrefixMap=map;
- if(Object.keys(map).length)await setting('importOriginPrefixMap',map);
- return map;
+ if(importOriginPrefixLoadPromise)return importOriginPrefixLoadPromise;
+ importOriginPrefixLoadPromise=(async()=>{
+  const saved=await setting('importOriginPrefixMap');
+  const map={...(saved&&typeof saved==='object'?saved:{})},codes=new Map();
+  const store=tx('records','readonly');
+  const all=await new Promise((resolve,reject)=>{const q=store.getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
+  all.forEach(r=>{
+   if(r.isDeleted||!(r.eventType==='import_entry_manual'||r.vehicleStatus==='import_weighed'))return;
+   const key=normalizeImportOrigin(r.originText),prefix=validImportOriginPrefix(r.permitNo);
+   if(!key||!prefix)return;
+   if(!codes.has(key))codes.set(key,new Set());codes.get(key).add(prefix);
+  });
+  codes.forEach((set,key)=>{
+   if(set.size===1){const code=[...set][0];if(!map[key])map[key]=code;}
+   else importOriginPrefixConflicts.add(key);
+  });
+  importOriginPrefixMap=map;
+  if(Object.keys(map).length)await setting('importOriginPrefixMap',map);
+  return map;
+ })().catch(error=>{importOriginPrefixLoadPromise=null;throw error});
+ return importOriginPrefixLoadPromise;
 }
 async function updateImportOriginPrefix(){
- const origin=$('impInOrigin').value,key=normalizeImportOrigin(origin),permit=$('impInPermit'),map=await loadImportOriginPrefixes();
+ const map=await loadImportOriginPrefixes();
+ const key=normalizeImportOrigin($('impInOrigin').value),permit=$('impInPermit');
  const next=importOriginPrefixConflicts.has(key)?'':(map[key]||'');
  const current=permit.value;
  let suffix=current;
