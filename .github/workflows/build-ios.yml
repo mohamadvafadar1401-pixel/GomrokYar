@@ -1,0 +1,40 @@
+name: Build GomrokYar iOS
+on:
+  push:
+    branches: [ios-port]
+    paths:
+      - "GomrokYar_iOS/**"
+      - ".github/workflows/build-ios.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore binary resources
+        run: |
+          cd GomrokYar_iOS/Resources
+          base64 -D -i customs-home-banner.jpg.b64 -o customs-home-banner.jpg
+          mkdir -p fonts
+          for f in fonts/*.b64; do
+            [ -f "$f" ] || continue
+            base64 -D -i "$f" -o "${f%.b64}"
+          done
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: GomrokYar_iOS
+        run: xcodegen generate -s project.yml
+      - name: Build iOS Simulator app
+        working-directory: GomrokYar_iOS
+        run: xcodebuild -project GomrokYar.xcodeproj -scheme GomrokYar -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Package simulator app
+        run: |
+          cd GomrokYar_iOS/build/Build/Products/Debug-iphonesimulator
+          ditto -c -k --sequesterRsrc --keepParent GomrokYar.app GomrokYar-iOS-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GomrokYar-iOS-Simulator
+          path: GomrokYar_iOS/build/Build/Products/Debug-iphonesimulator/GomrokYar-iOS-Simulator.zip
+          retention-days: 14
