@@ -54,7 +54,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private WebView webView;
     private static final int UPDATE_PERMISSION_REQUEST = 506;
-    private static final String UPDATE_API = "https://api.github.com/repos/mohamadvafadar1401-pixel/GomrokYar/releases/latest";
+    private static final String UPDATE_API = "https://api.github.com/repos/mohamadvafadar1401-pixel/GomrokYar/releases?per_page=30";
     private String latestUpdateUrl;
     private int latestUpdateCode;
     private long updateDownloadId = -1L;
@@ -205,25 +205,36 @@ public class MainActivity extends Activity {
                 String line;
                 while ((line = reader.readLine()) != null) body.append(line);
             }
-            JSONObject release = new JSONObject(body.toString());
-            String tag = release.optString("tag_name", "");
-            java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("gomrokyar-build-(\\d+)").matcher(tag);
-            if (!matcher.matches()) throw new java.io.IOException("Invalid release tag");
-            int version = Integer.parseInt(matcher.group(1));
-            JSONArray assets = release.optJSONArray("assets");
-            if (assets == null) throw new java.io.IOException("No release assets");
-            for (int i = 0; i < assets.length(); i++) {
-                JSONObject asset = assets.getJSONObject(i);
-                String name = asset.optString("name", "");
-                if (name.toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
-                    latestUpdateUrl = asset.optString("browser_download_url", null);
-                    latestUpdateCode = version;
-                    if (latestUpdateUrl == null || !latestUpdateUrl.startsWith("https://github.com/"))
-                        throw new java.io.IOException("Invalid APK URL");
-                    return name;
+            JSONArray releases = new JSONArray(body.toString());
+            int bestVersion = -1;
+            String bestUrl = null;
+            String bestName = null;
+            for (int r = 0; r < releases.length(); r++) {
+                JSONObject release = releases.getJSONObject(r);
+                String tag = release.optString("tag_name", "");
+                java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("gomrokyar-build-(\\d+)").matcher(tag);
+                if (!matcher.matches()) continue;
+                int version = Integer.parseInt(matcher.group(1));
+                if (version <= bestVersion) continue;
+                JSONArray assets = release.optJSONArray("assets");
+                if (assets == null) continue;
+                for (int i = 0; i < assets.length(); i++) {
+                    JSONObject asset = assets.getJSONObject(i);
+                    String name = asset.optString("name", "");
+                    String url = asset.optString("browser_download_url", null);
+                    if (name.toLowerCase(java.util.Locale.ROOT).endsWith(".apk")
+                            && url != null && url.startsWith("https://github.com/")) {
+                        bestVersion = version;
+                        bestUrl = url;
+                        bestName = name;
+                        break;
+                    }
                 }
             }
-            throw new java.io.IOException("APK asset not found");
+            if (bestVersion < 0 || bestUrl == null) throw new java.io.IOException("APK asset not found");
+            latestUpdateCode = bestVersion;
+            latestUpdateUrl = bestUrl;
+            return bestName;
         } finally {
             connection.disconnect();
         }
