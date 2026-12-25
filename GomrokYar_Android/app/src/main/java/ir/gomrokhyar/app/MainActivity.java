@@ -6,6 +6,11 @@ import android.content.ContentValues;
 import android.content.ContentUris;
 import android.database.Cursor;
 import android.content.Intent;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
+import android.app.DownloadManager;
+import android.provider.Settings;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
@@ -48,6 +53,32 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private static final int UPDATE_PERMISSION_REQUEST = 506;
+    private static final String UPDATE_API = "https://api.github.com/repos/mohamadvafadar1401-pixel/GomrokYar/releases/latest";
+    private String latestUpdateUrl;
+    private int latestUpdateCode;
+    private long updateDownloadId = -1L;
+    private boolean updatePermissionPending;
+    private final BroadcastReceiver updateDownloadReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context context, Intent intent) {
+            if (!DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction())) return;
+            long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+            if (id != updateDownloadId) return;
+            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            DownloadManager.Query query = new DownloadManager.Query().setFilterById(id);
+            try (Cursor cursor = manager.query(query)) {
+                if (cursor == null || !cursor.moveToFirst()
+                        || cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) != DownloadManager.STATUS_SUCCESSFUL) {
+                    notifyUpdateStatus("دانلود نسخه جدید ناموفق بود. دوباره تلاش کن.");
+                    return;
+                }
+            } catch (Exception e) {
+                notifyUpdateStatus("بررسی فایل دانلودشده ناموفق بود.");
+                return;
+            }
+            installDownloadedUpdate();
+        }
+    };
     private ValueCallback<Uri[]> fileCallback;
     private Uri cameraOutputUri;
     private File cameraOutputFile;
@@ -81,6 +112,7 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(true);
         webView.setWebViewClient(new WebViewClient());
         webView.addJavascriptInterface(reportBridge, "AndroidBridge");
+        webView.addJavascriptInterface(updateBridge, "UpdateBridge");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 clearPendingCallback();
@@ -128,6 +160,148 @@ public class MainActivity extends Activity {
             }
         });
         webView.loadUrl("file:///android_asset/index.html");
+        IntentFilter updateFilter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(updateDownloadReceiver, updateFilter, RECEIVER_NOT_EXPORTED);
+        else registerReceiver(updateDownloadReceiver, updateFilter);
+    }
+
+
+    private void notifyUpdateJs(String function, JSONObject payload) {
+        runOnUiThread(() -> {
+            if (webView != null && !isFinishing()) {
+                webView.evaluateJavascript(function + "(" + JSONObject.quote(payload.toString()) + ")", null);
+            }
+        });
+    }
+
+    private void notifyUpdateStatus(String message) {
+        runOnUiThread(() -> {
+            if (webView != null && !isFinishing())
+                webView.evaluateJavascript("onNativeUpdateStatus(" + JSONObject.quote(message) + ")", null);
+            Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
+        });
+    }
+
+    private int installedVersionCode() throws Exception {
+        PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+        if (Build.VERSION.SDK_INT >= 28) return (int) info.getLongVersionCode();
+        return info.versionCode;
+    }
+
+    private String fetchLatestApkRelease() throws Exception {
+        java.net.HttpURLConnection connection = (java.net.HttpURLConnection)
+                new java.net.URL(UPDATE_API).openConnection();
+        connection.setRequestMethod("GET");
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(20000);
+        connection.setRequestProperty("Accept", "application/vnd.github+json");
+        connection.setRequestProperty("User-Agent", "GomrokYar-Android-Updater");
+        try {
+            int status = connection.getResponseCode();
+            if (status != 200) throw new java.io.IOException("GitHub HTTP " + status);
+            StringBuilder body = new StringBuilder();
+            try (java.io.InputStream in = connection.getInputStream();
+                 java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(in, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) body.append(line);
+            }
+            JSONObject release = new JSONObject(body.toString());
+            String tag = release.optString("tag_name", "");
+            java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("gomrokyar-build-(\\d+)").matcher(tag);
+            if (!matcher.matches()) throw new java.io.IOException("Invalid release tag");
+            int version = Integer.parseInt(matcher.group(1));
+            JSONArray assets = release.optJSONArray("assets");
+            if (assets == null) throw new java.io.IOException("No release assets");
+            for (int i = 0; i < assets.length(); i++) {
+                JSONObject asset = assets.getJSONObject(i);
+                String name = asset.optString("name", "");
+                if (name.toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
+                    latestUpdateUrl = asset.optString("browser_download_url", null);
+                    latestUpdateCode = version;
+                    if (latestUpdateUrl == null || !latestUpdateUrl.startsWith("https://github.com/"))
+                        throw new java.io.IOException("Invalid APK URL");
+                    return name;
+                }
+            }
+            throw new java.io.IOException("APK asset not found");
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private class UpdateBridge {
+        @JavascriptInterface public void checkForUpdates() {
+            new Thread(() -> {
+                JSONObject result = new JSONObject();
+                try {
+                    int current = installedVersionCode();
+                    fetchLatestApkRelease();
+                    result.put("ok", true);
+                    result.put("current", current);
+                    result.put("latest", latestUpdateCode);
+                    result.put("available", latestUpdateCode > current);
+                } catch (Exception e) {
+                    try { result.put("ok", false); result.put("message", "ارتباط با مخزن گمرکیار برقرار نشد: " + e.getMessage()); }
+                    catch (Exception ignored) { }
+                }
+                notifyUpdateJs("onNativeUpdateCheck", result);
+            }, "gomrokyar-update-check").start();
+        }
+
+        @JavascriptInterface public void downloadAndInstallUpdate() {
+            runOnUiThread(() -> {
+                if (latestUpdateUrl == null || latestUpdateCode <= 0) {
+                    notifyUpdateStatus("ابتدا بررسی نسخه جدید را انجام بده.");
+                    return;
+                }
+                if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                    updatePermissionPending = true;
+                    try {
+                        Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName()));
+                        startActivityForResult(settings, UPDATE_PERMISSION_REQUEST);
+                    } catch (Exception e) {
+                        notifyUpdateStatus("باز کردن تنظیمات اجازه نصب برنامه‌ها ممکن نشد.");
+                    }
+                    return;
+                }
+                enqueueUpdateDownload();
+            });
+        }
+    }
+
+    private final UpdateBridge updateBridge = new UpdateBridge();
+
+    private void enqueueUpdateDownload() {
+        try {
+            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            String name = "gomrokyar-update-" + latestUpdateCode + ".apk";
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(latestUpdateUrl));
+            request.setTitle("به‌روزرسانی گمرکیار");
+            request.setDescription("در حال دریافت نسخه " + latestUpdateCode);
+            request.setMimeType("application/vnd.android.package-archive");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, name);
+            updateDownloadId = manager.enqueue(request);
+            notifyUpdateStatus("دانلود نسخه " + latestUpdateCode + " آغاز شد. پس از تکمیل، نصب‌کننده اندروید باز می‌شود.");
+        } catch (Exception e) {
+            notifyUpdateStatus("شروع دانلود ناموفق بود: " + e.getMessage());
+        }
+    }
+
+    private void installDownloadedUpdate() {
+        try {
+            File apk = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
+                    "gomrokyar-update-" + latestUpdateCode + ".apk");
+            if (!apk.isFile() || apk.length() < 1024) throw new java.io.IOException("APK missing");
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apk);
+            Intent install = new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(uri, "application/vnd.android.package-archive");
+            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(install);
+        } catch (Exception e) {
+            notifyUpdateStatus("باز کردن نصب‌کننده ناموفق بود: " + e.getMessage());
+        }
     }
 
     private boolean isBackupFileRequest(WebChromeClient.FileChooserParams params) {
@@ -181,6 +355,9 @@ public class MainActivity extends Activity {
     private class ReportBridge {
         // Durable fallback for the local account list on Android WebView builds.
         // The file stays inside the app's private internal storage.
+        @JavascriptInterface public void checkForUpdates() { updateBridge.checkForUpdates(); }
+        @JavascriptInterface public void downloadAndInstallUpdate() { updateBridge.downloadAndInstallUpdate(); }
+
         @JavascriptInterface public synchronized String readAuthUsers() {
             File file = new File(getFilesDir(), "gomrokyar-auth-users.json");
             if (!file.isFile()) return null;
@@ -719,6 +896,13 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == UPDATE_PERMISSION_REQUEST) {
+            boolean allowed = Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+            if (updatePermissionPending && allowed) enqueueUpdateDownload();
+            else if (updatePermissionPending) notifyUpdateStatus("برای نصب نسخه جدید، اجازه نصب از این منبع لازم است.");
+            updatePermissionPending = false;
+            return;
+        }
         if (requestCode == BACKUP_RESTORE_REQUEST) {
             boolean selected;
             synchronized (reportBridge) {
@@ -798,6 +982,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         clearPendingCallback();
+        try { unregisterReceiver(updateDownloadReceiver); } catch (Exception ignored) { }
         reportBridge.releaseBackupInput();
         if (cameraOutputFile != null && cameraOutputFile.exists()) cameraOutputFile.delete();
         if (chunkedSaveStream != null) { try { chunkedSaveStream.close(); } catch (Exception ignored) { } chunkedSaveStream = null; }
