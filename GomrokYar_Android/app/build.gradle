@@ -19,6 +19,8 @@ def releaseStorePassword = System.getenv('GOMROKYAR_KEYSTORE_PASSWORD')
 def releaseKeyAlias = System.getenv('GOMROKYAR_KEY_ALIAS')
 def releaseKeyPassword = System.getenv('GOMROKYAR_KEY_PASSWORD')
 
+def gomrokYarBuildCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '114').toInteger()
+
 android {
     namespace 'ir.gomrokhyar.app'
     compileSdk 35
@@ -26,8 +28,8 @@ android {
         applicationId 'ir.gomrokhyar.app'
         minSdk 23
         targetSdk 28
-        versionCode 113
-        versionName '1 اورجینال'
+        versionCode gomrokYarBuildCode
+        versionName "1.0.${gomrokYarBuildCode}"
     }
 
     signingConfigs {
