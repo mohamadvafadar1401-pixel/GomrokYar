@@ -2087,7 +2087,7 @@ async function renderHistoryResults(){
    if(permitFilter){
     const normalizePermit=value=>String(value||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]/g,'').trim().toLocaleLowerCase('fa');
     const permit=normalizePermit(record.permitNo).replace(/^[^-]+-/,'');
-    const pattern=[...normalizePermit(permitFilter)].map(ch=>ch==='*'?'.*':'.^$+?()[]{}|\\'.includes(ch)?'\\'+ch:ch).join('');
+    const pattern='.*'+[...normalizePermit(permitFilter)].map(ch=>ch==='*'?'.*':'.^$+?()[]{}|\\'.includes(ch)?'\\'+ch:ch).join('')+'.*';
     let matcher;try{matcher=new RegExp(pattern,'i')}catch(_){matcher=null;}
     if(!matcher||!matcher.test(permit))continue;
    }
