@@ -668,7 +668,7 @@ body.registration-active{padding-bottom:12px!important}
 <div class="history-filter-grid">
  <div><label for="historyVehicleNationality">نوع کامیون</label><select id="historyVehicleNationality"><option value="all">همه کامیون‌ها</option><option value="iraqi">کامیون عراقی</option><option value="iranian">کامیون ایرانی</option></select></div>
  <div><label for="historyDirectionFilter">نوع تردد</label><select id="historyDirectionFilter"><option value="all">همه ترددها</option><option value="import">وارداتی</option><option value="export">صادراتی</option></select></div>
- <div><label for="historyGoodsType">نوع کالا</label><select id="historyGoodsType"><option value="all">همه انواع کالا</option></select></div>
+ <div><label for="historyGoodsType">نوع کالا</label><input id="historyGoodsType" type="text" autocomplete="off" placeholder="نام کالا را تایپ کن؛ خالی = همه"><div id="historyGoodsTypeSuggestions" class="category-suggestions" role="listbox"></div></div>
  <div><label for="historyGoodsCategory">دسته کالا</label><select id="historyGoodsCategory"><option value="all">همه دسته‌ها</option></select></div>
 </div>
 <details class="history-extra"><summary>پلاک، تاریخ و توضیحات</summary>
@@ -1879,26 +1879,27 @@ function historyGoods(record){
  return [record.category,record.goodsText].find(value=>typeof value==='string'&&value.trim()&&!/^(data:|blob:)/i.test(value.trim()))?.trim()||'';
 }
 function updateHistoryCategories(records){
- if(historyCategorySource===records)return;
- const categorySelect=$('historyGoodsCategory'),goodsSelect=$('historyGoodsType');
- const previousCategory=categorySelect.value,previousGoods=goodsSelect.value,compare=new Intl.Collator('fa').compare;
- const categories=new Set(sharedGoodsCategories),goodsTypes=new Set();
- for(const record of records){
-  const category=String(record.category||'').trim(),goods=String(record.goodsText||'').trim();
-  if(category&&!/^(data:|blob:)/i.test(category))categories.add(category);
-  if(goods&&!/^(data:|blob:)/i.test(goods))goodsTypes.add(goods);
- }
- const fill=(select,allLabel,values,previous)=>{
+  if(historyCategorySource===records)return;
+  const categorySelect=$('historyGoodsCategory'),previousCategory=categorySelect.value,compare=new Intl.Collator('fa').compare,categories=new Set(sharedGoodsCategories);
+  for(const record of records){const category=String(record.category||'').trim();if(category&&!/^(data:|blob:)/i.test(category))categories.add(category)}
   const options=document.createDocumentFragment();
-  for(const [value,name] of [['all',allLabel],...[...values].sort(compare).map(name=>[name,name])]){
-   const option=document.createElement('option');option.value=value;option.textContent=name;options.appendChild(option);
-  }
-  select.textContent='';select.appendChild(options);select.value=values.has(previous)?previous:'all';
- };
- fill(categorySelect,'همه دسته‌ها',categories,previousCategory);
- fill(goodsSelect,'همه انواع کالا',goodsTypes,previousGoods);
- historyCategorySource=records;
+  for(const [value,name] of [['all','همه دسته‌ها'],...[...categories].sort(compare).map(name=>[name,name])]){const option=document.createElement('option');option.value=value;option.textContent=name;options.appendChild(option)}
+  categorySelect.textContent='';categorySelect.appendChild(options);categorySelect.value=categories.has(previousCategory)?previousCategory:'all';historyCategorySource=records;
 }
+const historyGoodsFilter=$('historyGoodsType'),historyGoodsFilterSuggestions=$('historyGoodsTypeSuggestions');
+function showHistoryGoodsTypeSuggestions(){
+ const query=historyGoodsFilter.value.trim().toLocaleLowerCase('fa');historyGoodsFilterSuggestions.replaceChildren();
+ if(!query){historyGoodsFilterSuggestions.classList.remove('open');return}
+ const normalize=value=>String(value||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').toLocaleLowerCase('fa').trim();
+ const values=[...new Set(lastChartRecords.map(record=>String(record.goodsText||'').trim()).filter(value=>value&&!/^(data:|blob:)/i.test(value)))];
+ const matches=values.filter(value=>normalize(value).includes(normalize(query))).sort(new Intl.Collator('fa').compare).slice(0,25);
+ if(!matches.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='مورد مشابهی پیدا نشد؛ می‌توانی همین عبارت را جست‌وجو کنی.';historyGoodsFilterSuggestions.append(empty);historyGoodsFilterSuggestions.classList.add('open');return}
+ matches.forEach(value=>{const option=document.createElement('button');option.type='button';option.textContent=value;option.setAttribute('role','option');option.addEventListener('click',()=>{historyGoodsFilter.value=value;historyGoodsFilterSuggestions.replaceChildren();historyGoodsFilterSuggestions.classList.remove('open');scheduleHistorySearch()});historyGoodsFilterSuggestions.append(option)});
+ historyGoodsFilterSuggestions.classList.add('open');
+}
+historyGoodsFilter.addEventListener('input',()=>{showHistoryGoodsTypeSuggestions();scheduleHistorySearch()});
+historyGoodsFilter.addEventListener('keydown',event=>{if(event.key==='Enter'&&historyGoodsFilterSuggestions.classList.contains('open')){const first=historyGoodsFilterSuggestions.querySelector('button');if(first){event.preventDefault();first.click()}}else if(event.key==='Escape')historyGoodsFilterSuggestions.classList.remove('open')});
+historyGoodsFilter.addEventListener('blur',()=>setTimeout(()=>historyGoodsFilterSuggestions.classList.remove('open'),160));
 function historyImageSource(value){
  const source=typeof value==='string'?value:value&&(value.dataUrl||value.src||value.image);
  return typeof source==='string'&&/^data:image\/(?:jpeg|jpg|png|webp|gif|bmp|heic|heif);base64,/i.test(source)?source:'';
@@ -2056,9 +2057,9 @@ async function renderHistoryResults(){
   const records=lastChartRecords;
   updateHistoryCategories(records);
   const plate=plateData('historyPlate'),query=$('historyDescriptionSearch').value.trim().toLocaleLowerCase('fa');
-  const nationality=$('historyVehicleNationality').value,direction=$('historyDirectionFilter').value,goodsCategory=$('historyGoodsCategory').value,goodsType=$('historyGoodsType').value;
+  const nationality=$('historyVehicleNationality').value,direction=$('historyDirectionFilter').value,goodsCategory=$('historyGoodsCategory').value,goodsType=$('historyGoodsType').value.trim();
   const fromText=$('historyFrom').value.trim(),toText=$('historyTo').value.trim();
-  if(!plate.complete&&!query&&nationality==='all'&&direction==='all'&&goodsCategory==='all'&&goodsType==='all'&&!fromText&&!toText){
+  if(!plate.complete&&!query&&nationality==='all'&&direction==='all'&&goodsCategory==='all'&&!goodsType&&!fromText&&!toText){
    info.textContent='برای نمایش سوابق، یکی از فیلترها را انتخاب کن.';return;
   }
   const from=fromText?parseJalaliDate(fromText):null,to=toText?parseJalaliDate(toText):null;
@@ -2076,7 +2077,7 @@ async function renderHistoryResults(){
    if(nationality!=='all'&&historyIsIraqi(record)!==(nationality==='iraqi'))continue;
    if(direction!=='all'&&historyRecordDirection(record)!==direction)continue;
    if(goodsCategory!=='all'&&String(record.category||'').trim()!==goodsCategory)continue;
-   if(goodsType!=='all'&&String(record.goodsText||'').trim()!==goodsType)continue;
+   if(goodsType&&!String(record.goodsText||'').toLocaleLowerCase('fa').includes(goodsType.toLocaleLowerCase('fa')))continue;
    if(query&&!String(record.description||'').toLocaleLowerCase('fa').includes(query))continue;
    const date=Date.parse(record.created);
    if(Number.isFinite(date)&&date>=start&&date<=end)matches.push(record);
@@ -2105,7 +2106,7 @@ async function renderHistoryResults(){
  }
 }
 ['historyPlateEntry','historyDescriptionSearch'].forEach(id=>$(id).addEventListener('input',scheduleHistorySearch));
-['historyVehicleNationality','historyDirectionFilter','historyGoodsCategory','historyGoodsType','historyFrom','historyTo'].forEach(id=>$(id).addEventListener('change',scheduleHistorySearch));
+['historyVehicleNationality','historyDirectionFilter','historyGoodsCategory','historyFrom','historyTo'].forEach(id=>$(id).addEventListener('change',scheduleHistorySearch));
 
 let categoryTruckRevision=0,categoryPhotoObserver;
 function clearCategoryPhotoObserver(){
