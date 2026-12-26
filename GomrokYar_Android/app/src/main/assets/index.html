@@ -670,6 +670,7 @@ body.registration-active{padding-bottom:12px!important}
  <div><label for="historyDirectionFilter">نوع تردد</label><select id="historyDirectionFilter"><option value="all">همه ترددها</option><option value="import">وارداتی</option><option value="export">صادراتی</option></select></div>
  <div><label for="historyGoodsType">نوع کالا</label><input id="historyGoodsType" type="text" autocomplete="off" placeholder="نام کالا را تایپ کن؛ خالی = همه"><div id="historyGoodsTypeSuggestions" class="category-suggestions" role="listbox"></div></div>
  <div><label for="historyGoodsCategory">دسته کالا</label><select id="historyGoodsCategory"><option value="all">همه دسته‌ها</option></select></div>
+ <div><label for="historyOriginFilter">مبدأ بار</label><input id="historyOriginFilter" type="text" autocomplete="off" placeholder="مبدأ را وارد کن؛ خالی = همه"></div>
 </div>
 <details class="history-extra"><summary>پلاک، تاریخ و توضیحات</summary>
 <label>شماره پلاک کامل</label><div class="plate-entry" id="historyPlateEntry"><input id="historyPlateSuffix" inputmode="numeric" maxlength="2" placeholder="۳۳" aria-label="دو رقم آخر"><span>ع</span><input id="historyPlateMiddle" inputmode="numeric" maxlength="3" placeholder="۵۵۵" aria-label="سه رقم میانی"><span>ایران</span><input id="historyPlateCity" inputmode="numeric" maxlength="2" placeholder="۲۹" aria-label="کد شهر"></div><div class="plate-preview" id="historyPlatePreview">پلاک: —</div>
@@ -2057,9 +2058,9 @@ async function renderHistoryResults(){
   const records=lastChartRecords;
   updateHistoryCategories(records);
   const plate=plateData('historyPlate'),query=$('historyDescriptionSearch').value.trim().toLocaleLowerCase('fa');
-  const nationality=$('historyVehicleNationality').value,direction=$('historyDirectionFilter').value,goodsCategory=$('historyGoodsCategory').value,goodsType=$('historyGoodsType').value.trim();
+  const nationality=$('historyVehicleNationality').value,direction=$('historyDirectionFilter').value,goodsCategory=$('historyGoodsCategory').value,goodsType=$('historyGoodsType').value.trim(),originFilter=$('historyOriginFilter').value.trim();
   const fromText=$('historyFrom').value.trim(),toText=$('historyTo').value.trim();
-  if(!plate.complete&&!query&&nationality==='all'&&direction==='all'&&goodsCategory==='all'&&!goodsType&&!fromText&&!toText){
+  if(!plate.complete&&!query&&nationality==='all'&&direction==='all'&&goodsCategory==='all'&&!goodsType&&!originFilter&&!fromText&&!toText){
    info.textContent='برای نمایش سوابق، یکی از فیلترها را انتخاب کن.';return;
   }
   const from=fromText?parseJalaliDate(fromText):null,to=toText?parseJalaliDate(toText):null;
@@ -2078,6 +2079,8 @@ async function renderHistoryResults(){
    if(direction!=='all'&&historyRecordDirection(record)!==direction)continue;
    if(goodsCategory!=='all'&&String(record.category||'').trim()!==goodsCategory)continue;
    if(goodsType&&!String(record.goodsText||'').toLocaleLowerCase('fa').includes(goodsType.toLocaleLowerCase('fa')))continue;
+   const normalizeOrigin=value=>String(value||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim().toLocaleLowerCase('fa');
+   if(originFilter&&!normalizeOrigin(record.originText).includes(normalizeOrigin(originFilter)))continue;
    if(query&&!String(record.description||'').toLocaleLowerCase('fa').includes(query))continue;
    const date=Date.parse(record.created);
    if(Number.isFinite(date)&&date>=start&&date<=end)matches.push(record);
@@ -2098,7 +2101,7 @@ async function renderHistoryResults(){
    if(pageRequest>1)box.scrollIntoView();
   };
   showPage(0);
-  window.historyExportRows=matches;window.historyExportMeta={plate:plate.complete?plate.display:'همه پلاک‌ها',category:goodsCategory,goodsType,from:fromText,to:toText};
+  window.historyExportRows=matches;window.historyExportMeta={plate:plate.complete?plate.display:'همه پلاک‌ها',category:goodsCategory,goodsType,originFilter,from:fromText,to:toText};
   exportBtn.classList.remove('hide');
  }catch(error){
   if(stillSearching())info.textContent='خواندن سوابق انجام نشد. دوباره فیلتر را انتخاب کن.';
@@ -2107,6 +2110,7 @@ async function renderHistoryResults(){
 }
 ['historyPlateEntry','historyDescriptionSearch'].forEach(id=>$(id).addEventListener('input',scheduleHistorySearch));
 ['historyVehicleNationality','historyDirectionFilter','historyGoodsCategory','historyFrom','historyTo'].forEach(id=>$(id).addEventListener('change',scheduleHistorySearch));
+$('historyOriginFilter').addEventListener('input',scheduleHistorySearch);
 
 let categoryTruckRevision=0,categoryPhotoObserver;
 function clearCategoryPhotoObserver(){
